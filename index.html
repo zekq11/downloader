@@ -2,13 +2,18 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VIDEO DOWNLOADER | VoidTeam</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>VOID DOWNLOADER | Direct Download</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
             background: #0a0a0f;
-            font-family: monospace;
+            font-family: 'Courier New', monospace;
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -17,87 +22,267 @@
             position: relative;
             overflow-x: hidden;
         }
-        /* Digital Grid Background */
-        .grid-bg {
+
+        /* DIGITAL BACKGROUND */
+        .digital-bg {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
+            z-index: 0;
+        }
+
+        .static-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
             background-image: 
-                repeating-linear-gradient(90deg, rgba(100, 70, 180, 0.1) 0px, rgba(100, 70, 180, 0.1) 1px, transparent 1px, transparent 40px),
-                repeating-linear-gradient(0deg, rgba(100, 70, 180, 0.1) 0px, rgba(100, 70, 180, 0.1) 1px, transparent 1px, transparent 40px);
-            animation: shift 6s infinite alternate;
+                repeating-linear-gradient(90deg, rgba(100, 70, 180, 0.2) 0px, rgba(100, 70, 180, 0.2) 1px, transparent 1px, transparent 40px),
+                repeating-linear-gradient(0deg, rgba(70, 100, 180, 0.2) 0px, rgba(70, 100, 180, 0.2) 1px, transparent 1px, transparent 40px);
+            animation: gridPulse 4s infinite alternate;
         }
-        @keyframes shift {
+
+        @keyframes gridPulse {
             0% { opacity: 0.4; filter: hue-rotate(0deg); }
-            100% { opacity: 0.7; filter: hue-rotate(20deg); }
+            100% { opacity: 0.8; filter: hue-rotate(15deg); }
         }
-        .moving-line {
-            position: fixed;
+
+        .moving-line-h {
+            position: absolute;
             width: 100%;
             height: 2px;
             background: linear-gradient(90deg, transparent, #8a5cf0, #4c8bff, #8a5cf0, transparent);
-            animation: move 8s linear infinite;
-            z-index: 1;
+            animation: moveH 7s linear infinite;
         }
-        .moving-line-vert {
-            position: fixed;
+
+        .moving-line-v {
+            position: absolute;
             width: 2px;
             height: 100%;
             background: linear-gradient(180deg, transparent, #8a5cf0, #4c8bff, #8a5cf0, transparent);
-            animation: moveV 12s linear infinite;
-            z-index: 1;
+            animation: moveV 11s linear infinite;
         }
-        @keyframes move { 0% { transform: translateX(-100%); opacity: 0.5; } 50% { opacity: 1; } 100% { transform: translateX(100%); opacity: 0.5; } }
-        @keyframes moveV { 0% { transform: translateY(-100%); opacity: 0.5; } 50% { opacity: 1; } 100% { transform: translateY(100%); opacity: 0.5; } }
+
+        @keyframes moveH {
+            0% { transform: translateX(-100%); opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { transform: translateX(100%); opacity: 0.4; }
+        }
+
+        @keyframes moveV {
+            0% { transform: translateY(-100%); opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { transform: translateY(100%); opacity: 0.4; }
+        }
+
         .card {
             position: relative;
             z-index: 10;
-            max-width: 800px;
+            max-width: 750px;
             width: 100%;
-            background: rgba(10, 10, 20, 0.75);
+            background: rgba(10, 10, 20, 0.8);
             backdrop-filter: blur(12px);
             border-radius: 32px;
             padding: 40px;
             border: 1px solid rgba(100, 70, 180, 0.5);
-            box-shadow: 0 25px 45px rgba(0,0,0,0.4);
-            animation: fadeIn 0.6s ease;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(100, 70, 200, 0.2);
+            animation: fadeIn 0.5s ease;
         }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .logo { font-size: 2rem; font-weight: 700; letter-spacing: 3px; background: linear-gradient(135deg, #b87af0, #4c8bff); -webkit-background-clip: text; background-clip: text; color: transparent; text-align: center; margin-bottom: 8px; }
-        .tagline { text-align: center; font-size: 0.7rem; color: #8a7ac0; letter-spacing: 2px; border-bottom: 1px dashed #5a4a90; display: inline-block; width: auto; margin: 0 auto 25px; padding-bottom: 6px; }
-        .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: #b09eff; margin-bottom: 8px; display: block; }
-        .url-input { width: 100%; padding: 16px 18px; background: #0a0a18; border: 1.5px solid #3a2a6a; border-radius: 20px; color: #fff; font-family: monospace; font-size: 0.9rem; outline: none; }
-        .url-input:focus { border-color: #8a5cf0; box-shadow: 0 0 12px rgba(138,92,240,0.3); }
-        .quality-group { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0 10px; }
-        .q-btn { background: #0f0f1a; border: 1px solid #4a3a7a; padding: 8px 18px; border-radius: 40px; font-family: monospace; font-weight: 600; font-size: 0.8rem; color: #c0b0ff; cursor: pointer; transition: 0.2s; }
-        .q-btn.active { background: linear-gradient(135deg, #5e3ac0, #3a5aa0); border-color: #b070ff; color: white; box-shadow: 0 0 12px rgba(100,70,200,0.5); }
-        .btn-group { display: flex; gap: 16px; margin: 28px 0 25px; flex-wrap: wrap; }
-        .btn { flex: 1; padding: 14px 0; font-family: monospace; font-weight: 700; font-size: 1rem; letter-spacing: 1px; border: none; border-radius: 60px; cursor: pointer; background: #151525; color: #d0c0ff; border: 1px solid #5a4a8a; transition: 0.2s; position: relative; overflow: hidden; }
-        .btn-primary { background: linear-gradient(95deg, #2a2560, #1e3a80); border-color: #8a6af0; color: white; box-shadow: 0 2px 12px rgba(70,50,150,0.4); }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(90,60,180,0.5); }
-        .status-box { background: #05051040; border-radius: 20px; padding: 18px; border-left: 3px solid #7a5ad0; backdrop-filter: blur(4px); }
-        .status-text { color: #cac3ff; font-family: monospace; font-size: 0.85rem; word-break: break-word; }
-        .loader { display: inline-block; width: 14px; height: 14px; border: 2px solid #b07aff; border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; margin-right: 10px; vertical-align: middle; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .footer { margin-top: 25px; text-align: center; font-size: 0.7rem; color: #5f5a8a; border-top: 1px dashed #4a3a7a; padding-top: 18px; }
-        .download-link { display: inline-block; background: #2a2560; padding: 10px 20px; border-radius: 40px; color: white; text-decoration: none; margin-top: 10px; font-family: monospace; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #b87af0, #4c8bff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .tagline {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #8a7ac0;
+            letter-spacing: 2px;
+            border-bottom: 1px dashed #5a4a90;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 20px;
+            padding-bottom: 6px;
+        }
+
+        .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #b09eff;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 16px 18px;
+            background: #0a0a18;
+            border: 1.5px solid #3a2a6a;
+            border-radius: 20px;
+            color: #fff;
+            font-family: monospace;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .url-input:focus {
+            border-color: #8a5cf0;
+            box-shadow: 0 0 12px rgba(138, 92, 240, 0.3);
+        }
+
+        .quality-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0 10px;
+        }
+
+        .q-btn {
+            background: #0f0f1a;
+            border: 1px solid #4a3a7a;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-family: monospace;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #c0b0ff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .q-btn.active {
+            background: linear-gradient(135deg, #5e3ac0, #3a5aa0);
+            border-color: #b070ff;
+            color: white;
+            box-shadow: 0 0 12px rgba(100, 70, 200, 0.5);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            margin: 28px 0 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 0;
+            font-family: monospace;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            background: #151525;
+            color: #d0c0ff;
+            border: 1px solid #5a4a8a;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(95deg, #2a2560, #1e3a80);
+            border-color: #8a6af0;
+            color: white;
+            box-shadow: 0 2px 12px rgba(70, 50, 150, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(90, 60, 180, 0.5);
+        }
+
+        .result-area {
+            background: #05051040;
+            border-radius: 20px;
+            padding: 18px;
+            border-left: 3px solid #7a5ad0;
+            backdrop-filter: blur(4px);
+            margin-top: 15px;
+        }
+
+        .status-text {
+            color: #cac3ff;
+            font-family: monospace;
+            font-size: 0.85rem;
+            word-break: break-word;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #b07aff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .download-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #5e3ac0, #3a5aa0);
+            padding: 12px 24px;
+            border-radius: 40px;
+            color: white;
+            text-decoration: none;
+            font-family: monospace;
+            margin-top: 12px;
+            transition: 0.2s;
+        }
+
+        .download-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(100, 70, 200, 0.5);
+        }
+
+        .footer {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #5f5a8a;
+            border-top: 1px dashed #4a3a7a;
+            padding-top: 18px;
+        }
     </style>
 </head>
 <body>
-<div class="grid-bg"></div>
-<div class="moving-line" style="top: 15%;"></div>
-<div class="moving-line" style="top: 50%; animation-duration: 10s;"></div>
-<div class="moving-line-vert" style="left: 20%;"></div>
-<div class="moving-line-vert" style="left: 70%; animation-duration: 15s;"></div>
+
+<div class="digital-bg">
+    <div class="static-grid"></div>
+    <div class="moving-line-h" style="top: 20%; animation-duration: 6s;"></div>
+    <div class="moving-line-h" style="top: 55%; animation-duration: 9s;"></div>
+    <div class="moving-line-v" style="left: 20%; animation-duration: 8s;"></div>
+    <div class="moving-line-v" style="left: 70%; animation-duration: 12s;"></div>
+</div>
 
 <div class="card">
     <div class="logo">⌇ VOID_DOWNLOADER</div>
     <div style="text-align: center;"><span class="tagline">YOUTUBE · TIKTOK · INSTAGRAM · X</span></div>
 
     <div class="label">▸ LINK_TARGET</div>
-    <input type="text" id="url" class="url-input" placeholder="https://youtu.be/... | https://vt.tiktok.com/...">
+    <input type="text" id="url" class="url-input" placeholder="https://vt.tiktok.com/... | https://youtu.be/... | https://instagram.com/...">
 
     <div class="label" style="margin-top: 20px;">▸ QUALITY_PRESET</div>
     <div class="quality-group" id="qualityGroup">
@@ -112,16 +297,17 @@
         <button id="audioBtn" class="btn">🎵 AUDIO MP3</button>
     </div>
 
-    <div id="resultArea" class="status-box">
+    <div id="resultArea" class="result-area">
         <div id="status" class="status-text">⚡ TERMINAL_READY // Masukkan URL dan pilih kualitas</div>
     </div>
 
-    <div class="footer">VOIDTEAM · UNGU/BIRU DIGITAL CORE · GUI v1.0</div>
+    <div class="footer">VOIDTEAM · UNGU/BIRU DIGITAL CORE · DIRECT DOWNLOAD</div>
 </div>
 
 <script>
     let selectedQuality = 'best';
     let isBusy = false;
+
     const urlInput = document.getElementById('url');
     const videoBtn = document.getElementById('videoBtn');
     const audioBtn = document.getElementById('audioBtn');
@@ -154,23 +340,39 @@
         return 'Unknown';
     }
 
-    // URL download tanpa API - redirect ke situs downloader populer
-    function getDownloadUrl(url, platform, mode) {
+    function getDownloadLink(url, platform, mode) {
         const encoded = encodeURIComponent(url);
+        
+        // YouTube
         if (platform === 'YouTube') {
             if (mode === 'video') return `https://y2mate.com/youtube/${encoded}`;
-            else return `https://y2mate.com/youtube-mp3/${encoded}`;
+            return `https://y2mate.com/youtube-mp3/${encoded}`;
         }
+        
+        // TikTok
         if (platform === 'TikTok') {
             return `https://ssstik.io/id?url=${encoded}`;
         }
+        
+        // Instagram
         if (platform === 'Instagram') {
             return `https://saveinsta.app/id/?url=${encoded}`;
         }
+        
+        // X (Twitter)
         if (platform === 'X (Twitter)') {
             return `https://ssstwitter.com/id?url=${encoded}`;
         }
+        
         return null;
+    }
+
+    function getSiteName(platform) {
+        if (platform === 'YouTube') return 'Y2mate';
+        if (platform === 'TikTok') return 'SSSTik';
+        if (platform === 'Instagram') return 'SaveInsta';
+        if (platform === 'X (Twitter)') return 'SSSTwitter';
+        return 'Downloader';
     }
 
     async function download(mode) {
@@ -179,6 +381,7 @@
             setStatus('❌ Masukkan URL terlebih dahulu!', 'error');
             return;
         }
+        
         if (isBusy) {
             setStatus('⏳ Masih dalam proses, tunggu sebentar...', 'error');
             return;
@@ -194,19 +397,24 @@
         setStatus(`📡 Memproses ${platform} (${mode === 'video' ? 'VIDEO' : 'AUDIO'})...`, 'loading');
 
         setTimeout(() => {
-            const downloadUrl = getDownloadUrl(url, platform, mode);
+            const downloadUrl = getDownloadLink(url, platform, mode);
+            const siteName = getSiteName(platform);
+            
             if (downloadUrl) {
-                // Tampilkan link download
                 resultArea.innerHTML = `
-                    <div style="margin-top: 15px; text-align: center;">
-                        <div class="status-text" style="margin-bottom: 12px;">✅ Link download siap!</div>
-                        <a href="${downloadUrl}" target="_blank" class="download-link" style="display: inline-block; background: linear-gradient(135deg, #5e3ac0, #3a5aa0); padding: 12px 24px; border-radius: 40px; color: white; text-decoration: none; font-family: monospace;">
-                            🔗 BUKA DI ${platform === 'YouTube' ? 'Y2mate' : platform === 'TikTok' ? 'SSSTik' : platform === 'Instagram' ? 'SaveInsta' : 'SSSTwitter'}
-                        </a>
-                        <div class="status-text" style="margin-top: 12px; font-size: 0.75rem;">Klik link di atas, lalu cari tombol download</div>
+                    <div style="margin-top: 5px;">
+                        <div class="status-text" style="margin-bottom: 15px; color: #88ffaa;">✅ Link siap! Klik tombol di bawah</div>
+                        <div style="text-align: center;">
+                            <a href="${downloadUrl}" target="_blank" class="download-link">
+                                🔗 BUKA DI ${siteName}
+                            </a>
+                        </div>
+                        <div class="status-text" style="margin-top: 15px; font-size: 0.7rem; text-align: center;">
+                            💡 Klik link, lalu cari tombol download di halaman tersebut
+                        </div>
                     </div>
                 `;
-                setStatus(`✅ Link untuk ${platform} berhasil dibuat!`, 'success');
+                setStatus(`✅ Berhasil! Klik tombol di atas untuk download dari ${platform}`, 'success');
             } else {
                 setStatus(`❌ Gagal membuat link download`, 'error');
             }
@@ -216,7 +424,10 @@
 
     videoBtn.addEventListener('click', () => download('video'));
     audioBtn.addEventListener('click', () => download('audio'));
-    urlInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') download('video'); });
+    
+    urlInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') download('video');
+    });
 </script>
 </body>
 </html>
